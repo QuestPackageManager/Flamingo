@@ -57,6 +57,9 @@ if(NOT "${GIT_INFO_H}" STREQUAL "${GIT_INFO_H_CURRENT}")
 endif()
 
 option(TEST_BUILD "Enable local executable test builds for sanity checks" ON)
+# TODO: Until paper lets us build without exceptions, we don't use paper by default.
+# When this is fixed, we should also ensure we fix the exported: -DFLAMINGO_LOG_STANDALONE in qpm2.json
+option(ANDROID_LOG_STANDALONE "Enable standalone logging for Android builds" ON)
 
 if (TEST_BUILD)
     project(flamingo-test)
@@ -130,9 +133,11 @@ else()
     target_include_directories(${COMPILE_ID} PUBLIC ${SHARED_DIR})
     target_include_directories(${COMPILE_ID} PRIVATE ${SOURCE_DIR} ${INCLUDE_DIR})
 
-    # TODO: Until paper lets us build without exceptions, we don't use paper.
-    target_link_options(${COMPILE_ID} PRIVATE -Wl,--exclude-libs,ALL)
-    target_compile_options(${COMPILE_ID} PRIVATE -DFLAMINGO_LOG_STANDALONE -fvisibility=hidden -Wall -Wextra -Werror -Wpedantic)
+    target_compile_options(${COMPILE_ID} PRIVATE -fvisibility=hidden -Wall -Wextra -Werror -Wpedantic)
+    if (ANDROID_LOG_STANDALONE)
+        target_compile_options(${COMPILE_ID} PRIVATE -DFLAMINGO_LOG_STANDALONE)
+        target_link_options(${COMPILE_ID} PRIVATE -Wl,--exclude-libs,ALL)
+    endif()
 
     target_sources(${COMPILE_ID} PUBLIC ${SOURCE_DIR}/capi.cpp ${SOURCE_DIR}/fixups.cpp ${SOURCE_DIR}/installer.cpp ${SOURCE_DIR}/page-allocator.cpp)
 

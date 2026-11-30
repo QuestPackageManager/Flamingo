@@ -49,8 +49,8 @@
 
 #include <cassert>
 
-#if defined(ANDROID) && !defined(FLAMINGO_TEST_BUILD)
-#include "paper2_scotland2/shared/logger.hpp"
+#if defined(ANDROID)
+#include "paper2_scotland2/logger.hpp"
 
 #ifndef NDEBUG
 #define FLAMINGO_ASSERT(...) assert(__VA_ARGS__)
